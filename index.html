@@ -164,6 +164,8 @@ body.d3 .felt{height:40vh;height:40svh;min-height:250px;margin:4px 0;border:0}
 .game>section>.hot{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;width:100%;margin:6px 0;min-height:50px}
 .owned-panel .card{width:calc(33% - 8px);font-size:.75rem}
 }
+.stat b.cel{display:inline;font-size:inherit;color:var(--blue)}
+@media(max-width:700px),(pointer:coarse){.pop.quake{animation:none}}
 </style></head><body><main id="app"></main><div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -207,7 +209,7 @@ const keep=S.dice,c=S.c;let ref=0;S.rolls=2;S.cond=0;for(let i=0;i<300;i++){S.di
 const curve=38*f()*1.055**Math.max(0,c-8),w=Math.min(.7,Math.max(0,c-4)*.06),per=curve+w*Math.max(0,ref-curve),goal=Math.round(per*plays*(b==2?.85:1));
 S.ch={ty,cat,plays,n:0,total:0,got:[],ok:false,low:false,goal,min:Math.round(per*.6)};newPlay()}
 function newPlay(){S.call=null;S.dirty=false;S.cond=rnd(4);S.num=d6();S.pick=S.val=S.sw=null;aim=false;S.inCup=false;S.dice=[1,2,3,4,5];S.keep=[0,0,0,0,0].map(Boolean);S.rolls=0;S.max=boss()==2?2:3;S.prev=null;S.last=[];S.used={}}
-function goalText(){let h=S.ch,b=boss();if(b==5||b==8)return`Sumá ${h.goal}. Condición: ${CONDS[S.cond||0][0]}`;if(b==6)return`Sumá ${h.goal}. Número de la Adivina: ${S.num}`;if(b==1)return'3 combinaciones distintas';if(b==3)return`Cada jugada: ${h.min||m(30)} puntos o más`;if(b<0&&h.ty==1)return'Conseguí: '+h.cat.join(' O ');return`Sumá ${h.goal} puntos`+(h.ty==2?' y lográ una jugada con dados que sumen 20 o más':'')}
+function goalText(){let h=S.ch,b=boss();if(b==5||b==8)return`Sumá ${h.goal}. Condición: ${CONDS[S.cond||0][0]}`;if(b==6)return`Sumá ${h.goal}. Número de la Adivina: ${S.num}`;if(b==1)return'3 combinaciones distintas';if(b==3)return`Cada jugada: ${h.min||m(30)} puntos o más`;if(b<0&&h.ty==1)return'Conseguí: '+h.cat.join(' O ');return`Sumá ${h.goal} puntos`+(h.ty==2?' y lográ <b class="cel">una</b> jugada con <b class="cel">dados que sumen 20</b> o más':'')}
 function throwDice(idx){S.call=null;S.last=idx;idx.forEach(i=>S.dice[i]=d6());if(S.pick&&idx.includes(S.pick.i)){S.dice[S.pick.i]=S.pick.v;S.pick=null}fx=idx;busy=true;snd('cup');setTimeout(()=>{busy=false;fx=[];let k=combo(S.dice),n=BON[k];snd(k!='Sin combinación'?'combo':'hit',k);pop=true;sparks=n>=22?Array.from({length:Math.min(70,n)},()=>`<i class="spark" style="--c:${['#ffc94a','#ff5a5f','#3aa0ff','#fff'][rnd(4)]};--dx:${rnd(700)-350}px;--dy:${rnd(600)-380}px"></i>`).join(''):'';render()},1350)}
 function roll(){if(busy||S.rolls>=S.max)return;S.inCup=false;let idx=[0,1,2,3,4].filter(i=>!S.rolls||!S.keep[i]);if(!idx.length)return;S.prev=[...S.dice];S.rolls++;aim=false;throwDice(idx);go()}
 function tap(i){if(busy||!S.rolls)return;if(aim=='x'){if(S.sw==null){S.sw=i;return snd('tap')}if(S.sw!=i){S.dirty=true;[S.dice[i],S.dice[S.sw]]=[S.dice[S.sw],S.dice[i]];S.cons.x--;S.used.x=1;aim=false;S.sw=null;S.prev=null}}else if(aim=='e'){if(!S.val)return;S.pick={i,v:S.val};S.keep[i]=false;S.cons.e--;S.used.e=1;aim=false;S.val=null}else if(aim){aim=false;S.dirty=true;S.cons.r--;S.used.r=1;S.prev=null;throwDice([i])}else{S.keep[i]=!S.keep[i];snd('tap')}go()}
@@ -406,8 +408,8 @@ let sw=dx||dz?Math.sin(W.walk)*.7:0;W.me.legs.forEach((l,i)=>l.rotation.x=i?-sw:
 let n=null;near=n;
 W.mark.visible=!!n;if(n)W.mark.position.set(n.x,(n.to?3.3:n.t=='Jugar a la Generala'?1.6:2.6)+Math.sin(now/200)*.15,n.z+.5);W.mark.rotation.y=now/300;
 W.spins.forEach(o=>o.rotation.y=now/900);W.os.forEach(o=>{if(o.h.npc){o.h.npc.position.y=.1+Math.sin(now/450)*.05;o.h.npc.arms[1].rotation.x=-.3+Math.sin(now/300)*.25}});W.motes.forEach((m,i)=>{m.position.y=1+((now/2500+i*.37)%4);m.rotation.y=now/400});
-let pos,look3,off=[0,0];if(W.hi!==atTable()){W.hi=atTable();size()}if(atTable()){let el=$('.felt'),b=el&&el.getBoundingClientRect(),w=b?b.width:innerWidth*.85,d=Math.max(3.9,(w<500?4.6:5.4)*innerHeight/Math.max(w,200));d*=.70;pos=V(Math.sin(now/2600)*.025,.68+d*.70,d*.72);look3=V(0,.68,0);W.shake=(W.shake||0)*.85;pos.x+=Math.sin(now/18)*W.shake;if(b&&S&&S.screen=='play')off=[innerWidth/2-(b.left+b.width/2),innerHeight/2-(b.top+b.height/2)]}else{let cx=Math.max(-10,Math.min(10,P1.x));pos=V(cx,4,P1.z+5.8);look3=V(cx,1,P1.z-2)}
-let a=1-Math.pow(.93,k);W.cam.position.lerp(pos,a);W.look.lerp(look3,a);W.off=W.off.map((v,i)=>v+(off[i]-v)*(innerWidth<701?1:a));W.cam.lookAt(W.look);W.cam.setViewOffset(innerWidth,innerHeight,W.off[0],W.off[1],innerWidth,innerHeight);
+let pos,look3,off=[0,0];if(W.hi!==atTable()){W.hi=atTable();size()}if(atTable()){let el=$('.felt'),b=el&&el.getBoundingClientRect(),w=b?b.width:innerWidth*.85,d=Math.max(3.9,(w<500?4.6:5.4)*innerHeight/Math.max(w,200));d*=.70;pos=V(Math.sin(now/2600)*.025,.68+d*.70,d*.72);look3=V(0,.68,0);W.shake=(W.shake||0)*.85;if(!movil())pos.x+=Math.sin(now/18)*W.shake;if(b&&S&&S.screen=='play')off=[innerWidth/2-(b.left+b.width/2),innerHeight/2-(b.top+scrollY+b.height/2)]}else{let cx=Math.max(-10,Math.min(10,P1.x));pos=V(cx,4,P1.z+5.8);look3=V(cx,1,P1.z-2)}
+let a=1-Math.pow(.93,k);W.cam.position.lerp(pos,a);W.look.lerp(look3,a);W.off=W.off.map((v,i)=>v+(off[i]-v)*a);W.cam.lookAt(W.look);const enMesa=view=='game'&&S&&S.screen=='play',salto=movil()&&W.roll?Math.sin(Math.min(1,(now-W.roll.t)/1350)*Math.PI)*14:0;W.cam.setViewOffset(innerWidth,innerHeight,W.off[0],W.off[1]+(enMesa?scrollY:0)-salto,innerWidth,innerHeight);
 const play=view=='game'&&S&&S.screen=='play';if(busy&&!W.roll&&fx.length)W.roll={t:now,set:[...fx]};let p=W.roll?(now-W.roll.t)/1350:1;if(p>=1&&!busy)W.roll=null;p=Math.min(1,p);
 const sh=W.os.find(o=>o.h.sheet),kk=play&&S.rolls&&!busy?called():'';if(sh)sheet(sh.h.sheet,kk);
 const U=.75,put=(o,x,y,z)=>o.position.set(x*U,y*U,z*U),REST=V(-1.62,1.17,.3),SHAKE=V(-1.15,1.6,.3),mix=(a,b,t)=>a.clone().lerp(b,t),ease=t=>t*t*(3-2*t),cl=t=>Math.max(0,Math.min(1,t));
@@ -426,6 +428,7 @@ W.fx=W.fx.filter(m=>{m.v.y-=.0035*k;m.position.addScaledVector(m.v,k);m.rotation
 W.r.render(W.scene,W.cam)}
 init3();addEventListener('resize',size);(function loop(now){step(now||0);requestAnimationFrame(loop)})();
 setInterval(()=>{if(document.hidden||view!='hub'||Math.random()>.45)return;let v=G.vm*.5,r=P1.room;if(r=='biblio')tone(1800,0,.03,v,'square');else if(r=='tienda'){tone(1568,0,.25,v,'sine');tone(2093,.09,.3,v,'sine')}else if(r=='museo')tone(880,0,1.4,v*.6,'sine');else if(r=='galeria')tone(330+rnd(400),0,.6,v*.6,'sine');else for(let i=0;i<3;i++)tone(900+rnd(900),i*.07,.03,v,'square')},1700);
-function render(){renderMid();document.body.classList.toggle('d3',!!T3&&view!='title');document.body.classList.toggle('fixed-play',!!T3&&view=='game'&&S&&S.screen=='play');document.querySelectorAll('#app h1,#app h2,#app .sign').forEach(e=>{e.setAttribute('aria-label',e.textContent);e.innerHTML=word(e.textContent)})}
+function movil(){return innerWidth<701||matchMedia('(pointer:coarse)').matches}
+function render(){const ap=$('#app');ap.style.minHeight=busy&&movil()?ap.offsetHeight+'px':'';renderMid();document.body.classList.toggle('d3',!!T3&&view!='title');document.body.classList.toggle('fixed-play',!!T3&&view=='game'&&S&&S.screen=='play');document.querySelectorAll('#app h1,#app h2,#app .sign').forEach(e=>{e.setAttribute('aria-label',e.textContent);e.innerHTML=word(e.textContent)})}
 render();
 </script></body></html>
